@@ -1,0 +1,69 @@
+TIC-TAC-TOE: HUMAN (X) vs AI (O)
+
+   |   |   
+---+---+---
+   |   |   
+---+---+---
+   |   |   
+
+Enter position (1-9): 
+ X |   |   
+---+---+---
+   |   |   
+---+---+---
+   |   |   
+
+AI chose position 5
+
+ X |   |   
+---+---+---
+   | O |   
+---+---+---
+   |   |   
+
+Enter position (1-9): 
+ X |   | X 
+---+---+---
+   | O |   
+---+---+---
+   |   |   
+
+AI chose position 2
+
+ X | O | X 
+---+---+---
+   | O |   
+---+---+---
+   |   |   
+
+Enter position (1-9): 
+ X | O | X 
+---+---+---
+   | O |   
+---+---+---
+ X |   |   
+
+AI chose position 4
+
+ X | O | X 
+---+---+---
+ O | O |   
+---+---+---
+ X |   |   
+
+Enter position (1-9): 
+ X | O | X 
+---+---+---
+ O | O |   
+---+---+---
+ X |   | X 
+
+AI chose position 6
+
+ X | O | X 
+---+---+---
+ O | O | O 
+---+---+---
+ X |   | X 
+
+Winner: O

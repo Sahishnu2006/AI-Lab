@@ -1,0 +1,8 @@
+PROPOSITIONAL KNOWLEDGE BASE
+Facts: ['Cold', 'Rain']
+Implications: [('Rain', 'WetGrass')]
+
+Does the knowledge base entail Rain? True
+Does the knowledge base entail WetGrass? True
+Does the knowledge base entail Cold? True
+Does the knowledge base entail Sunny? False

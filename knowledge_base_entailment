@@ -1,0 +1,39 @@
+# Propositional-logic knowledge-base entailment
+
+rules = {
+    "Rain": True,
+    "WetGrass": "Rain",
+    "Cold": True,
+}
+
+
+def entails(knowledge, query):
+    # Forward evaluation of facts and simple implication statements.
+    facts = set(knowledge["facts"])
+    implications = knowledge["implications"]
+
+    changed = True
+    while changed:
+        changed = False
+        for antecedent, consequent in implications:
+            if antecedent in facts and consequent not in facts:
+                facts.add(consequent)
+                changed = True
+
+    return query in facts
+
+
+knowledge = {
+    "facts": {"Rain", "Cold"},
+    "implications": {("Rain", "WetGrass")},
+}
+
+queries = ["Rain", "WetGrass", "Cold", "Sunny"]
+
+print("PROPOSITIONAL KNOWLEDGE BASE")
+print("Facts:", sorted(knowledge["facts"]))
+print("Implications:", sorted(knowledge["implications"]))
+print()
+for query in queries:
+    result = entails(knowledge, query)
+    print("Does the knowledge base entail", query + "?", result)

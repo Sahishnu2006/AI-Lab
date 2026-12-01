@@ -1,0 +1,13 @@
+FIRST-ORDER LOGIC UNIFICATION
+Unify: x with John
+Substitution: {'x': 'John'}
+
+Unify: x with y
+Substitution: {'x': 'y'}
+
+Unify: Knows(John,x) with Knows(y,Mary)
+Substitution: {'y': 'John', 'x': 'Mary'}
+
+Unify: Likes(x,IceCream) with Likes(John,y)
+Substitution: {'x': 'John', 'y': 'IceCream'}
+

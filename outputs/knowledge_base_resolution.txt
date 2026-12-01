@@ -1,0 +1,9 @@
+KNOWLEDGE BASE WITH RESOLUTION
+Clauses:
+  P
+  -P OR Q
+  -Q OR R
+Negated query: -R
+Initial clauses: [('-P', 'Q'), ('-Q', 'R'), ('-R',), ('P',)]
+Resolved empty clause: ()
+Result: Entailed

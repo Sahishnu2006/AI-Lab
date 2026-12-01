@@ -1,0 +1,92 @@
+BOARD = [" " for _ in range(9)]
+
+
+def print_board(board):
+    print()
+    for row in range(3):
+        print(" " + " | ".join(board[row * 3:(row + 1) * 3]) + " ")
+        if row < 2:
+            print("---+---+---")
+    print()
+
+
+def winner(board):
+    lines = (
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),
+        (0, 4, 8), (2, 4, 6),
+    )
+    for a, b, c in lines:
+        if board[a] != " " and board[a] == board[b] == board[c]:
+            return board[a]
+    return None
+
+
+def minimax(board, maximizing, ai="O", human="X"):
+    result = winner(board)
+    if result == ai:
+        return 10
+    if result == human:
+        return -10
+    if " " not in board:
+        return 0
+
+    if maximizing:
+        best = -float("inf")
+        for i, value in enumerate(board):
+            if value == " ":
+                board[i] = ai
+                best = max(best, minimax(board, False, ai, human))
+                board[i] = " "
+        return best
+
+    best = float("inf")
+    for i, value in enumerate(board):
+        if value == " ":
+            board[i] = human
+            best = min(best, minimax(board, True, ai, human))
+            board[i] = " "
+    return best
+
+
+def best_move(board):
+    best_score = -float("inf")
+    move = None
+    for i, value in enumerate(board):
+        if value == " ":
+            board[i] = "O"
+            score = minimax(board, False)
+            board[i] = " "
+            if score > best_score:
+                best_score = score
+                move = i
+    return move
+
+
+print("TIC-TAC-TOE: HUMAN (X) vs AI (O)")
+print_board(BOARD)
+
+for turn in range(9):
+    if turn % 2 == 0:
+        while True:
+            try:
+                move = int(input("Enter position (1-9): ")) - 1
+            except ValueError:
+                print("Please enter an integer from 1 to 9.")
+                continue
+            if 0 <= move < 9 and BOARD[move] == " ":
+                BOARD[move] = "X"
+                break
+            print("Invalid or occupied position.")
+    else:
+        move = best_move(BOARD)
+        BOARD[move] = "O"
+        print("AI chose position", move + 1)
+
+    print_board(BOARD)
+
+    if winner(BOARD):
+        print("Winner:", winner(BOARD))
+        break
+else:
+    print("Draw")

@@ -1,0 +1,36 @@
+# Forward-reasoning from facts and Horn clauses
+
+clauses = [
+    ("A", "B"),
+    ("B", "C"),
+    ("C", "D"),
+]
+initial_facts = {"A"}
+
+
+def forward_chain(facts, clauses):
+    facts = set(facts)
+    trace = []
+
+    changed = True
+    while changed:
+        changed = False
+        for antecedent, consequent in clauses:
+            if antecedent in facts and consequent not in facts:
+                facts.add(consequent)
+                trace.append(consequent)
+                changed = True
+
+    return facts, trace
+
+
+facts, trace = forward_chain(initial_facts, clauses)
+
+print("FORWARD CHAINING")
+print("Initial facts:", sorted(initial_facts))
+print("Clauses:")
+for antecedent, consequent in clauses:
+    print(" ", antecedent, "->", consequent)
+print("Derived facts in order:", trace)
+print("Final known facts:", sorted(facts))
+print("Query D:", "Proved" if "D" in facts else "Not proved")

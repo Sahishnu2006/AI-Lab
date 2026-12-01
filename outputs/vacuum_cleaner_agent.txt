@@ -1,0 +1,7 @@
+VACUUM CLEANER SIMPLE REFLEX AGENT
+Position: A
+Rooms: {'A': 'Dirty', 'B': 'Clean'}
+Step 1 Action: Suck
+Position: A
+Rooms: {'A': 'Clean', 'B': 'Clean'}
+Both rooms are clean.

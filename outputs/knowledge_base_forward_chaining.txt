@@ -1,0 +1,9 @@
+FORWARD CHAINING
+Initial facts: ['A']
+Clauses:
+  A -> B
+  B -> C
+  C -> D
+Derived facts in order: ['B', 'C', 'D']
+Final known facts: ['A', 'B', 'C', 'D']
+Query D: Proved

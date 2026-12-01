@@ -1,0 +1,55 @@
+# Simple propositional resolution rule engine
+
+clauses = {
+    ("P",),
+    ("-P", "Q"),
+    ("-Q", "R"),
+}
+
+
+def negate(literal):
+    return literal[1:] if literal.startswith("-") else "-" + literal
+
+
+def resolve(c1, c2):
+    resolvents = set()
+    for literal in c1:
+        if negate(literal) in c2:
+            resolvent = (set(c1) - {literal}) | (set(c2) - {negate(literal)})
+            resolvents.add(tuple(sorted(resolvent)))
+    return resolvents
+
+
+def resolution(clauses, query):
+    all_clauses = {tuple(sorted(c)) for c in clauses}
+    all_clauses.add((negate(query),))
+
+    print("Initial clauses:", sorted(all_clauses))
+
+    while True:
+        clauses_list = list(all_clauses)
+        new_clauses = set()
+
+        for i in range(len(clauses_list)):
+            for j in range(i + 1, len(clauses_list)):
+                resolvents = resolve(clauses_list[i], clauses_list[j])
+                for resolvent in resolvents:
+                    if len(resolvent) == 0:
+                        print("Resolved empty clause: ()")
+                        return True
+                    new_clauses.add(resolvent)
+
+        before = len(all_clauses)
+        all_clauses.update(new_clauses)
+        if len(all_clauses) == before:
+            return False
+
+
+query = "R"
+print("KNOWLEDGE BASE WITH RESOLUTION")
+print("Clauses:")
+print("  P")
+print("  -P OR Q")
+print("  -Q OR R")
+print("Negated query:", negate(query))
+print("Result:", "Entailed" if resolution(clauses, query) else "Not entailed")

@@ -1,0 +1,68 @@
+import re
+
+
+def is_variable(term):
+    return bool(re.fullmatch(r"[a-z]", term))
+
+
+def substitute(substitution, term):
+    while is_variable(term) and term in substitution:
+        term = substitution[term]
+    return term
+
+
+def unify(term1, term2, substitutions=None):
+    if substitutions is None:
+        substitutions = {}
+
+    term1 = substitute(substitutions, term1)
+    term2 = substitute(substitutions, term2)
+
+    if term1 == term2:
+        return substitutions
+    if is_variable(term1):
+        substitutions[term1] = term2
+        return substitutions
+    if is_variable(term2):
+        substitutions[term2] = term1
+        return substitutions
+
+    parts1 = parse_expression(term1)
+    parts2 = parse_expression(term2)
+    if parts1 is None or parts2 is None:
+        return None
+
+    name1, args1 = parts1
+    name2, args2 = parts2
+    if name1 != name2 or len(args1) != len(args2):
+        return None
+
+    result = substitutions
+    for arg1, arg2 in zip(args1, args2):
+        result = unify(arg1, arg2, result)
+        if result is None:
+            return None
+    return result
+
+
+def parse_expression(expression):
+    match = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)\((.*)\)", expression)
+    if not match:
+        return None
+    name, arguments = match.groups()
+    return name, [arg.strip() for arg in arguments.split(",")]
+
+
+examples = [
+    ("x", "John"),
+    ("x", "y"),
+    ("Knows(John,x)", "Knows(y,Mary)"),
+    ("Likes(x,IceCream)", "Likes(John,y)"),
+]
+
+print("FIRST-ORDER LOGIC UNIFICATION")
+for term1, term2 in examples:
+    print("Unify:", term1, "with", term2)
+    result = unify(term1, term2)
+    print("Substitution:", result)
+    print()

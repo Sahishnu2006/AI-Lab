@@ -1,0 +1,38 @@
+from collections import deque
+
+rooms = {"A": "Dirty", "B": "Clean"}
+position = "A"
+
+
+def print_state(position, rooms):
+    print("Position:", position)
+    print("Rooms:", rooms)
+
+
+def simple_reflex_agent(position, rooms):
+    if rooms[position] == "Dirty":
+        return "Suck"
+    if position == "A":
+        return "Right"
+    return "Left"
+
+
+print("VACUUM CLEANER SIMPLE REFLEX AGENT")
+print_state(position, rooms)
+
+for step in range(1, 5):
+    action = simple_reflex_agent(position, rooms)
+    print("Step", step, "Action:", action)
+
+    if action == "Suck":
+        rooms[position] = "Clean"
+    elif action == "Right":
+        position = "B"
+    elif action == "Left":
+        position = "A"
+
+    print_state(position, rooms)
+
+    if all(state == "Clean" for state in rooms.values()):
+        print("Both rooms are clean.")
+        break
