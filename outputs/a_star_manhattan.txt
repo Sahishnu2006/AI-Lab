@@ -1,0 +1,41 @@
+Enter states as 9 space-separated numbers (0 or _ representing the blank).
+Example: 2 8 3 1 6 4 7 0 5
+Enter Initial State: Enter Goal State: 
+Parsed Initial State: ((2, 8, 3), (1, 6, 4), (7, 0, 5))
+Parsed Goal State: ((1, 2, 3), (8, 0, 4), (7, 6, 5))
+
+=======================================================
+ CASE 2: A* SEARCH WITH MANHATTAN DISTANCE HEURISTIC
+=======================================================
+Step 0: START STATE (g=0, h=4, f=5)
+  [ 2 8 3 ]
+  [ 1 6 4 ]
+  [ 7 _ 5 ]
+
+Step 1: Move Blank 'Up' -> (g=1, h=3, f=5)
+  [ 2 8 3 ]
+  [ 1 _ 4 ]
+  [ 7 6 5 ]
+
+Step 2: Move Blank 'Left' -> (g=2, h=2, f=5)
+  [ 2 _ 3 ]
+  [ 1 8 4 ]
+  [ 7 6 5 ]
+
+Step 3: Move Blank 'Down' -> (g=3, h=1, f=5)
+  [ _ 2 3 ]
+  [ 1 8 4 ]
+  [ 7 6 5 ]
+
+Step 4: Move Blank 'Right' -> (g=4, h=0, f=5)
+  [ 1 2 3 ]
+  [ _ 8 4 ]
+  [ 7 6 5 ]
+
+Step 5: REACHED GOAL! (g=5, h=0, f=5)
+  [ 1 2 3 ]
+  [ 8 _ 4 ]
+  [ 7 6 5 ]
+
+Total Steps to Goal: 5
+Total States Explored (Nodes Visited): 6

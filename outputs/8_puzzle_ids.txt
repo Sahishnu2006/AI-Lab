@@ -1,0 +1,36 @@
+Enter 9 numbers (0-8) separated by spaces for the 3x3 board.
+Use '0' to represent the empty tile (e.g., '1 2 3 4 0 6 7 5 8'):
+>> 
+Initial State:
++---+---+---+
+| 1 | 2 | 3 |
++---+---+---+
+| 4 |   | 6 |
++---+---+---+
+| 7 | 5 | 8 |
++---+---+---+
+Searching for solution using Iterative Deepening Search (IDS)...
+
+Goal state reached at Depth Limit 2 in 2 move(s)!
+
+================ STEP-BY-STEP SOLUTION ================
+
+Step 1: Move blank space DOWN
++---+---+---+
+| 1 | 2 | 3 |
++---+---+---+
+| 4 | 5 | 6 |
++---+---+---+
+| 7 |   | 8 |
++---+---+---+
+
+Step 2: Move blank space RIGHT
++---+---+---+
+| 1 | 2 | 3 |
++---+---+---+
+| 4 | 5 | 6 |
++---+---+---+
+| 7 | 8 |   |
++---+---+---+
+
+Puzzle Solved!

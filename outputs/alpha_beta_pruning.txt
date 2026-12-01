@@ -1,0 +1,14 @@
+ALPHA-BETA PRUNING
+------------------
+Visited leaf: 10
+Visited leaf: 9
+Visited leaf: 14
+Pruned: [18]
+Visited leaf: 5
+Visited leaf: 4
+Pruned: [50, 3]
+
+Root Node Value: 10
+Visited Leaves: [10, 9, 14, 5, 4]
+Pruned Leaves: [18, 50, 3]
+Optimal Path: Root -> Left -> Left -> 10
