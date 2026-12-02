@@ -1,55 +1,78 @@
-# Simple propositional resolution rule engine
-
-clauses = {
-    ("P",),
-    ("-P", "Q"),
-    ("-Q", "R"),
-}
-
+# Robust Propositional Resolution Engine with Step-by-Step Proof Trace
 
 def negate(literal):
+    """Returns the negation of a literal."""
     return literal[1:] if literal.startswith("-") else "-" + literal
 
+def is_tautology(clause):
+    """Returns True if a clause contains both P and -P."""
+    for literal in clause:
+        if negate(literal) in clause:
+            return True
+    return False
 
 def resolve(c1, c2):
+    """Returns all possible unique resolvents of two clauses by resolving one complementary pair."""
     resolvents = set()
     for literal in c1:
-        if negate(literal) in c2:
-            resolvent = (set(c1) - {literal}) | (set(c2) - {negate(literal)})
-            resolvents.add(tuple(sorted(resolvent)))
+        complement = negate(literal)
+        if complement in c2:
+            # Create the resolvent by removing the complementary pair and unioning the rest
+            new_clause = (set(c1) - {literal}) | (set(c2) - {complement})
+            sorted_resolvent = tuple(sorted(new_clause))
+            if not is_tautology(sorted_resolvent):
+                resolvents.add(sorted_resolvent)
     return resolvents
 
-
 def resolution(clauses, query):
+    """Performs propositional resolution to check if clauses entail query."""
+    # Prepare initial clauses set
     all_clauses = {tuple(sorted(c)) for c in clauses}
-    all_clauses.add((negate(query),))
-
-    print("Initial clauses:", sorted(all_clauses))
-
+    negated_query = tuple(sorted([negate(query)]))
+    all_clauses.add(negated_query)
+    
+    print("===========================================")
+    print("       RESOLUTION PROOF TRACE")
+    print("===========================================")
+    print(f"Initial KB Clauses: {sorted(list(all_clauses - {negated_query}))}")
+    print(f"Negated Query Clause: {negated_query}\n")
+    
+    step = 1
     while True:
         clauses_list = list(all_clauses)
         new_clauses = set()
-
+        
+        # Try resolving every pair of clauses
         for i in range(len(clauses_list)):
             for j in range(i + 1, len(clauses_list)):
-                resolvents = resolve(clauses_list[i], clauses_list[j])
+                c1 = clauses_list[i]
+                c2 = clauses_list[j]
+                resolvents = resolve(c1, c2)
+                
                 for resolvent in resolvents:
-                    if len(resolvent) == 0:
-                        print("Resolved empty clause: ()")
-                        return True
-                    new_clauses.add(resolvent)
-
-        before = len(all_clauses)
-        all_clauses.update(new_clauses)
-        if len(all_clauses) == before:
+                    if resolvent not in all_clauses:
+                        print(f"Step {step}: Resolved {c1} with {c2} -> {resolvent if resolvent != () else '() (EMPTY CLAUSE)'}")
+                        step += 1
+                        
+                        if len(resolvent) == 0:
+                            print("\n>>> SUCCESS: Empty clause derived! KB entails query. <<<")
+                            return True
+                        new_clauses.add(resolvent)
+        
+        # If no new clauses can be added, entailment fails
+        if new_clauses.issubset(all_clauses):
+            print("\n>>> FAILED: No new clauses can be derived. KB does NOT entail query. <<<")
             return False
+            
+        all_clauses.update(new_clauses)
 
+# --- Test Case 1: Standard Lab Example (P, -P v Q, -Q v R entails R) ---
+kb_clauses = {
+    ("P",),
+    ("P", "-Q"),
+    ("-Q", "R"),
+}
+query_literal = "R"
 
-query = "R"
-print("KNOWLEDGE BASE WITH RESOLUTION")
-print("Clauses:")
-print("  P")
-print("  -P OR Q")
-print("  -Q OR R")
-print("Negated query:", negate(query))
-print("Result:", "Entailed" if resolution(clauses, query) else "Not entailed")
+result = resolution(kb_clauses, query_literal)
+print(f"Entailment Result: {result}\n")
