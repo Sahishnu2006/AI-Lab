@@ -1,36 +1,67 @@
-# Forward-reasoning from facts and Horn clauses
+# Generic Forward Chaining Algorithm for Horn Clauses
 
-clauses = [
-    ("A", "B"),
-    ("B", "C"),
-    ("C", "D"),
-]
-initial_facts = {"A"}
-
-
-def forward_chain(facts, clauses):
-    facts = set(facts)
-    trace = []
+def forward_chain(initial_facts, rules, query):
+    """
+    Performs Forward Chaining to check if the query is entailed by the rules and initial facts.
+    Each rule is represented as a tuple: (tuple_of_antecedents, consequent)
+    """
+    facts = set(initial_facts)
+    derived_trace = []
+    
+    print("===========================================")
+    print("        FORWARD CHAINING TRACE")
+    print("===========================================")
+    print("Initial Facts:", sorted(list(initial_facts)))
+    print("Rules:")
+    for antecedents, consequent in rules:
+        antecedent_str = " AND ".join(antecedents)
+        print(f"  {antecedent_str} -> {consequent}")
+    print("-------------------------------------------")
 
     changed = True
+    step = 1
+    
     while changed:
         changed = False
-        for antecedent, consequent in clauses:
-            if antecedent in facts and consequent not in facts:
+        for antecedents, consequent in rules:
+            # If all conditions are met and we haven't already derived the consequent
+            if all(cond in facts for cond in antecedents) and consequent not in facts:
                 facts.add(consequent)
-                trace.append(consequent)
+                derived_trace.append(consequent)
+                antecedent_str = " AND ".join(antecedents)
+                print(f"Step {step}: Derived '{consequent}' because '{antecedent_str}' is/are True.")
+                step += 1
                 changed = True
+                
+                # If we have derived our query, we can stop early
+                if consequent == query:
+                    print(f"\n>>> Success: Query '{query}' is derived! <<<")
+                    return True, derived_trace, facts
+                    
+    if query in facts:
+         return True, derived_trace, facts
+         
+    print(f"\n>>> Failed: Query '{query}' cannot be derived. <<<")
+    return False, derived_trace, facts
 
-    return facts, trace
+# --- LAB EXAM DEMONSTRATION ---
+# Let's define complex rules:
+# 1. A AND B -> C
+# 2. C AND D -> E
+# 3. F -> D
+rules = [
+    (("A", "B"), "C"),
+    (("C", "D"), "E"),
+    (("F",), "D"),
+]
 
+# Initial known facts
+initial_facts = {"A", "B", "F"}
+query = "E"
 
-facts, trace = forward_chain(initial_facts, clauses)
+proved, trace, final_facts = forward_chain(initial_facts, rules, query)
 
-print("FORWARD CHAINING")
-print("Initial facts:", sorted(initial_facts))
-print("Clauses:")
-for antecedent, consequent in clauses:
-    print(" ", antecedent, "->", consequent)
-print("Derived facts in order:", trace)
-print("Final known facts:", sorted(facts))
-print("Query D:", "Proved" if "D" in facts else "Not proved")
+print("\nFINAL RESULTS:")
+print("Facts derived in order:", trace)
+print("Final known facts state:", sorted(list(final_facts)))
+print(f"Is query '{query}' proved? {proved}")
