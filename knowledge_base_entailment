@@ -1,39 +1,82 @@
-# Propositional-logic knowledge-base entailment
+import itertools
 
-rules = {
-    "Rain": True,
-    "WetGrass": "Rain",
-    "Cold": True,
-}
+def evaluate_expression(expr, model):
+    """Evaluates a propositional logic expression under a given model (variable assignment)."""
+    # If the expression is a simple variable (e.g., 'p')
+    if isinstance(expr, str):
+        return model[expr]
+    
+    op = expr[0]
+    
+    if op == "NOT":
+        return not evaluate_expression(expr[1], model)
+    elif op == "AND":
+        return all(evaluate_expression(arg, model) for arg in expr[1:])
+    elif op == "OR":
+        return any(evaluate_expression(arg, model) for arg in expr[1:])
+    elif op == "IMPLIES":
+        # A -> B is equivalent to (NOT A) OR B
+        return (not evaluate_expression(expr[1], model)) or evaluate_expression(expr[2], model)
+    elif op == "IFF":
+        # A <-> B is equivalent to A == B
+        return evaluate_expression(expr[1], model) == evaluate_expression(expr[2], model)
+    
+    raise ValueError(f"Unknown operator: {op}")
 
+def tt_entails(kb_exprs, alpha_expr, symbols):
+    """Determines if the KB entails alpha using a complete Truth Table."""
+    print(f"Checking entailment using Truth Table for symbols: {symbols}\n")
+    
+    # Print Header
+    header = " | ".join(symbols) + " | KB Status | Query (Alpha)"
+    print(header)
+    print("-" * len(header))
+    
+    entails = True
+    
+    # Generate all 2^n combinations of True/False for the symbols
+    for combination in itertools.product([True, False], repeat=len(symbols)):
+        model = dict(zip(symbols, combination))
+        
+        # KB is true if and only if EVERY sentence in the KB is true in this model
+        kb_val = all(evaluate_expression(sentence, model) for sentence in kb_exprs)
+        alpha_val = evaluate_expression(alpha_expr, model)
+        
+        # Formatting row values for print
+        sym_vals = " | ".join("T" if model[s] else "F" for s in symbols)
+        row_str = f"{sym_vals} | KB={'T' if kb_val else 'F'}     | Alpha={'T' if alpha_val else 'F'}"
+        
+        # Check if model satisfies KB but violates alpha
+        if kb_val and not alpha_val:
+            row_str += "  <-- CRITICAL FAIL: KB is True but Alpha is False!"
+            entails = False
+            
+        print(row_str)
+        
+    return entails
 
-def entails(knowledge, query):
-    # Forward evaluation of facts and simple implication statements.
-    facts = set(knowledge["facts"])
-    implications = knowledge["implications"]
+# --- LAB EXAM DEMONSTRATION ---
+# Variables: p, q, r
+symbols = ["p", "q", "r"]
 
-    changed = True
-    while changed:
-        changed = False
-        for antecedent, consequent in implications:
-            if antecedent in facts and consequent not in facts:
-                facts.add(consequent)
-                changed = True
+# KB Rules:
+# 1. p
+# 2. p -> q
+# 3. q -> r
+# Represented as prefix tuples for parsing simplicity
+kb = [
+    "p",                             # p is True
+    ("IMPLIES", "p", "q"),           # p -> q
+    ("IMPLIES", "q", "r")            # q -> r
+]
 
-    return query in facts
+# Query (Alpha): r
+alpha = "r"
 
-
-knowledge = {
-    "facts": {"Rain", "Cold"},
-    "implications": {("Rain", "WetGrass")},
-}
-
-queries = ["Rain", "WetGrass", "Cold", "Sunny"]
-
-print("PROPOSITIONAL KNOWLEDGE BASE")
-print("Facts:", sorted(knowledge["facts"]))
-print("Implications:", sorted(knowledge["implications"]))
-print()
-for query in queries:
-    result = entails(knowledge, query)
-    print("Does the knowledge base entail", query + "?", result)
+# Run the check
+result = tt_entails(kb, alpha, symbols)
+print("\nRESULT:")
+if result:
+    print("SUCCESS: KB entails Alpha!")
+else:
+    print("FAILED: KB does NOT entail Alpha (found a counterexample row).")
